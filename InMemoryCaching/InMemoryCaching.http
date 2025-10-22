@@ -1,6 +1,20 @@
-@InMemoryCaching_HostAddress = http://localhost:5292
+@baseUrl = http://localhost:5292
 
-GET {{InMemoryCaching_HostAddress}}/weatherforecast/
+GET {{baseUrl}}/products
 Accept: application/json
 
 ###
+
+GET {{baseUrl}}/products/17524cbf-d229-4f62-b511-064d363fdf20
+Accept: application/json
+
+###
+
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Laptop",
+  "price": 4500,
+  "description": "Lenovo I5"
+}

@@ -1,4 +1,7 @@
+using DistributedCaching.Services;
+using InMemoryCaching.Models;
 using InMemoryCaching.Persistence;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddTransient<IProductService, ProductService>();
+
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = "localhost";
@@ -18,6 +23,23 @@ builder.Services.AddStackExchangeRedisCache(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.MapGet("/products", async (IProductService service) =>
+{
+    var products = await service.GetAll();
+    return Results.Ok(products);
+});
+
+app.MapGet("/products/{id:guid}", async (Guid id, IProductService service) =>
+{
+    var product = await service.Get(id);
+    return Results.Ok(product);
+});
+
+app.MapPost("/products", async (ProductCreationDto product, IProductService service) =>
+{
+    await service.Add(product);
+    return Results.Created();
+});
 
 app.UseHttpsRedirection();
 
